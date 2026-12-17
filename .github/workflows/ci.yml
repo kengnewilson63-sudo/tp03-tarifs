@@ -1,0 +1,54 @@
+
+name: CI - Tarifs livraison
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Verifier le code avec ESLint
+        run: npm run lint
+
+      - name: Executer les tests et generer le rapport TAP
+        run: |
+          mkdir -p reports
+          node --test --test-reporter=tap > reports/tests.tap
+
+      - name: Publier le rapport des tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: reports/tests.tap
+          if-no-files-found: warn
+
+      - name: Construire le paquet npm
+        run: npm run build
+
+      - name: Publier le paquet
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paquet-tarif
+          path: tarif-livraison-1.0.0.tgz

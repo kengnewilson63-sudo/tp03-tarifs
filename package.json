@@ -1,0 +1,17 @@
+{
+  "name": "tarif-livraison",
+  "version": "1.0.0",
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "lint": "eslint src test",
+    "test": "node --test",
+    "build": "npm pack"
+  },
+  "exports": "./src/tarif.js",
+  "devDependencies": {
+    "eslint": "10.16.0"
+  }
+}
